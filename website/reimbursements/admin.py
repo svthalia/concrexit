@@ -53,7 +53,15 @@ class ReimbursementReceiptInline(admin.TabularInline):
     extra = 0
 
     def get_readonly_fields(self, request, obj=None):
-        return ("file",) if obj and obj.verdict else ()
+        if (
+            obj
+            and obj.pk
+            and models.Reimbursement.objects.filter(
+                pk=obj.pk, verdict__isnull=False
+            ).exists()
+        ):
+            return ("file",)
+        return ()
 
 
 @admin.register(models.Reimbursement)
@@ -121,8 +129,15 @@ class ReimbursementsAdmin(admin.ModelAdmin):
             return True
         return super().has_view_permission(request, obj)
 
+    def _has_saved_verdict(self, obj) -> bool:
+        if obj is None or obj.pk is None:
+            return False
+        return models.Reimbursement.objects.filter(
+            pk=obj.pk, verdict__isnull=False
+        ).exists()
+
     def has_change_permission(self, request, obj=None):
-        if obj and obj.verdict is not None:
+        if self._has_saved_verdict(obj):
             return False
         return super().has_change_permission(request, obj)
 
