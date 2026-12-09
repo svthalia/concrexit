@@ -211,13 +211,9 @@ def send_expiration_study_long_reminder(dry_run=False):
 
 def send_birthday_email(dry_run=False):
     """Send an email to every member who's birthday it is today."""
-    print("WORKS")
     members = Member.current_members.with_birthdays_in_range(
         timezone.localdate(), timezone.localdate()
     ).exclude(email="")
-
-    logger.info("WORKS")
-    print("WORKS")
 
     with mail.get_connection() as connection:
         for member in members:
