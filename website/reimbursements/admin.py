@@ -60,6 +60,8 @@ class ReimbursementReceiptInline(admin.TabularInline):
 class ReimbursementsAdmin(admin.ModelAdmin):
     inlines = [ReimbursementReceiptInline]
 
+    ordering = ("-created",)
+
     list_display = (
         "owner",
         "created",
